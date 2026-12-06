@@ -1,4 +1,6 @@
-#include "nfc_utils.h"
+#include "hardware.h"
+#include "storage.h"
+#include "io.h"
 
 void setup() {
     Serial.begin(115200);
@@ -7,16 +9,16 @@ void setup() {
 }
 
 void loop() {
-    Serial.println("Select option:");
+    Serial.println("Select an option:");
     Serial.println("1. Write battery");
     Serial.println("2. Erase tag");
     Serial.print("Choice: ");
 
-    String choice = readLineWithEcho();
+    String choice = readLine();
 
     if (choice == "1") {
         Serial.print("Enter battery name: ");
-        String batteryName = readLineWithEcho();
+        String batteryName = readLine();
 
         if (batteryName.length() == 0) return;
 
@@ -33,10 +35,19 @@ void loop() {
         String payload;
         serializeJson(doc, payload);
 
-        if (writePayloadWithRetry(payload)) {
-            Serial.printf("Wrote %s to %s\n\n", batteryName.c_str(), uid.c_str());
+        if (writePayload(payload)) {
+            Serial.printf(
+                "Wrote %s to %s\n\n",
+                batteryName.c_str(),
+                uid.c_str()
+            );
         } else {
-            Serial.printf("Failed writing %s to %s\n\n", batteryName.c_str(), uid.c_str());
+            Serial.printf(
+                "Failed writing %s to %s (%s)\n\n", 
+                batteryName.c_str(),
+                uid.c_str(),
+                mfrc522.GetStatusCodeName(lastNfcError)
+            );
         }
     } 
     else if (choice == "2") {
@@ -48,10 +59,14 @@ void loop() {
 
         String uid = formatUID(&(mfrc522.uid));
 
-        if (eraseTagWithRetry()) {
+        if (eraseTag()) {
             Serial.printf("Erased tag %s\n\n", uid.c_str());
         } else {
-            Serial.printf("Failed erasing tag %s\n\n", uid.c_str());
+            Serial.printf(
+                "Failed erasing tag %s (%s)\n\n", 
+                uid.c_str(),
+                mfrc522.GetStatusCodeName(lastNfcError)
+            );
         }
     } 
     else {

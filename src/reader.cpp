@@ -1,4 +1,6 @@
-#include "nfc_utils.h"
+#include "hardware.h"
+#include "storage.h"
+#include "io.h"
 
 void setup() {
     Serial.begin(115200);
